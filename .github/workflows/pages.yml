@@ -46,7 +46,7 @@ jobs:
             grep -q 'MAVORA_SUPABASE_URL' supabase-client-config.js
             grep -q 'MAVORA_SUPABASE_ANON_KEY' supabase-client-config.js
           fi
-          cp index.html app.html cloud.html styles.css app.js cloud.js supabase-client-config.js manifest.webmanifest sw.js privacy.html terms.html help.html dist/
+          cp index.html app.html cloud.html styles.css app.js cloud.js supabase-client-config.js manifest.webmanifest sw.js mavora-icon.svg privacy.html terms.html help.html dist/
       - name: Validate application assets
         run: |
           set -euo pipefail
