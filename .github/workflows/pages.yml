@@ -52,8 +52,10 @@ jobs:
           set -euo pipefail
           node --check dist/app.js
           node --check dist/cloud.js
+          node --check dist/sw.js
           jq -e . dist/manifest.webmanifest >/dev/null
           test -s dist/cloud.html
+          test -s dist/mavora-icon.svg
           test -s dist/supabase-client-config.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
