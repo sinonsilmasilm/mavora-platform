@@ -48,13 +48,24 @@ Deno.serve(async(req)=>{
   if(insertError){
     if(insertError.code==="23505"){
       const {data:existing,error:existingError}=await admin.from("billing_events")
-        .select("id,processed_at").eq("provider","paddle").eq("provider_event_id",event.event_id).maybeSingle();
+        .select("id,processed_at,processing_started_at,processing_error").eq("provider","paddle").eq("provider_event_id",event.event_id).maybeSingle();
       if(existingError||!existing) return new Response("Could not load duplicate event",{status:500});
       if(existing.processed_at) return new Response("Already processed",{status:200});
       eventRow=existing;
     } else return new Response("Could not record event",{status:500});
   } else eventRow=inserted;
   if(!eventRow?.id) return new Response("Could not record event",{status:500});
+
+  const {data:claimedId,error:claimError}=await admin.rpc("claim_paddle_event",{target_event_id:event.event_id});
+  if(claimError) return new Response("Could not claim event",{status:500});
+  if(!claimedId){
+    const {data:current,error:currentError}=await admin.from("billing_events")
+      .select("processed_at").eq("provider","paddle").eq("provider_event_id",event.event_id).maybeSingle();
+    if(currentError) return new Response("Could not inspect event state",{status:500});
+    if(current?.processed_at) return new Response("Already processed",{status:200});
+    return new Response("Event is already being processed",{status:503});
+  }
+  eventRow.id=claimedId;
 
   try{
     if(event.event_type.startsWith("subscription.") && typeof storeId==="string" && ["starter","pro","business"].includes(planCode)){
@@ -75,10 +86,11 @@ Deno.serve(async(req)=>{
         if(error) throw error;
       }
     }
-    await admin.from("billing_events").update({processed_at:new Date().toISOString()}).eq("id",eventRow.id);
+    const {error:completeError}=await admin.from("billing_events").update({processed_at:new Date().toISOString(),processing_error:null,processing_started_at:null}).eq("id",eventRow.id);
+    if(completeError) throw completeError;
     return new Response("ok",{status:200});
   }catch(_){
-    await admin.from("billing_events").update({processing_error:"Subscription update failed"}).eq("id",eventRow.id);
+    await admin.from("billing_events").update({processing_error:"Subscription update failed",processing_started_at:null}).eq("id",eventRow.id);
     return new Response("Event processing failed",{status:500});
   }
 });
