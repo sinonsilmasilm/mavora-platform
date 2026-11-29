@@ -11,7 +11,7 @@ async function verifySignature(raw: string, header: string, secret: string): Pro
   const fields = header.split(";").map(part=>part.trim().split("=",2) as [string,string]);
   const ts = fields.find(([key])=>key==="ts")?.[1];
   const signatures = fields.filter(([key])=>key==="h1").map(([,value])=>value).filter(Boolean);
-  if(!ts || signatures.length===0 || !/^\\d+$/.test(ts)) return false;
+  if(!ts || signatures.length===0 || !/^[0-9]+$/.test(ts)) return false;
   const seconds=Number(ts);
   // Match Paddle's recommended five-second replay window.
   if(!Number.isFinite(seconds) || Math.abs(Date.now()/1000-seconds)>5) return false;
