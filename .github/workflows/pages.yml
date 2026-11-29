@@ -1,5 +1,7 @@
 name: Deploy MAVORA to GitHub Pages
 
+# Keep one Pages artifact per workflow run; retry failed deployments as a fresh run.
+
 on:
   push:
     branches: ["main"]
