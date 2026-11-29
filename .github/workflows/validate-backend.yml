@@ -47,7 +47,7 @@ jobs:
           files = sorted(Path("supabase/migrations").glob("*.sql"))
           seen = set()
           for file in files:
-              match = re.match(r"^(\\d{12,14})_[a-z0-9_]+\\.sql$", file.name)
+              match = re.match(r"^(\d{12,14})_[a-z0-9_]+\.sql$", file.name)
               if not match:
                   raise SystemExit(f"Invalid migration filename: {file.name}")
               version = match.group(1)
