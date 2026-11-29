@@ -47,6 +47,14 @@ jobs:
             grep -q 'MAVORA_SUPABASE_ANON_KEY' supabase-client-config.js
           fi
           cp index.html app.html cloud.html styles.css app.js cloud.js supabase-client-config.js manifest.webmanifest sw.js privacy.html terms.html help.html dist/
+      - name: Validate application assets
+        run: |
+          set -euo pipefail
+          node --check dist/app.js
+          node --check dist/cloud.js
+          jq -e . dist/manifest.webmanifest >/dev/null
+          test -s dist/cloud.html
+          test -s dist/supabase-client-config.js
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
