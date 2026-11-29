@@ -16,7 +16,7 @@ async function refreshStores(){
 async function selectStore(id){activeStore=stores.find(s=>s.id===id);if(!activeStore)return;$('storeContent').classList.remove('hidden');await Promise.all([loadProducts(),loadSubscription(),loadStoreData()])}
 async function loadProducts(){
  const {data,error}=await client.from('products').select('id,name,sale_price,stock_quantity,description').eq('store_id',activeStore.id).eq('is_active',true).order('created_at',{ascending:false}).limit(500);
- if(error)throw error;$('productRows').innerHTML=(data||[]).map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+money(p.sale_price)+'</td><td>'+p.stock_quantity+'</td><td><button class="secondary" data-delete="'+esc(p.id)+'" type="button">حذف</button></td></tr>').join('');
+ if(error)throw error;$('productRows').innerHTML=(data||[]).map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+money(p.sale_price)+'</td><td>'+p.stock_quantity+'</td><td><button class="secondary" data-delete="'+esc(p.id)+'" type="button">أرشفة</button></td></tr>').join('');
 }
 async function loadStoreData(){
  const [customers,orders,movements,products]=await Promise.all([
