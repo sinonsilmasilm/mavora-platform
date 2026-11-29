@@ -68,7 +68,10 @@ Deno.serve(async (req) => {
   const { data: products, error: productsError } = await admin.from("products")
     .select("name,description,sale_price,currency_code,stock_quantity,category,sku")
     .eq("store_id", storeId).eq("is_active", true).limit(100);
-  if (productsError) return new Response(JSON.stringify({ error: "Could not load store catalog" }), { status: 500, headers });
+  if (productsError) {
+    await admin.rpc("refund_ai_reply", { target_store: storeId });
+    return new Response(JSON.stringify({ error: "Could not load store catalog" }), { status: 500, headers });
+  }
 
   const catalog = (products ?? []).map((p) => ({
     name: p.name, description: p.description, price: p.sale_price,
@@ -85,7 +88,9 @@ Deno.serve(async (req) => {
     "Store catalog JSON follows: " + JSON.stringify(catalog),
   ].join("\n");
 
-  const aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
+  let aiResponse: Response;
+  try {
+    aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -94,13 +99,23 @@ Deno.serve(async (req) => {
       temperature: 0.2,
       max_tokens: 300,
     }),
-  });
+    });
+  } catch {
+    await admin.rpc("refund_ai_reply", { target_store: storeId });
+    return new Response(JSON.stringify({ error: "Assistant provider is temporarily unavailable" }), { status: 502, headers });
+  }
   if (!aiResponse.ok) {
+    await admin.rpc("refund_ai_reply", { target_store: storeId });
     return new Response(JSON.stringify({ error: "Assistant provider request failed" }), { status: 502, headers });
   }
-  const result = await aiResponse.json();
+  let result: any;
+  try { result = await aiResponse.json(); } catch {
+    await admin.rpc("refund_ai_reply", { target_store: storeId });
+    return new Response(JSON.stringify({ error: "Assistant provider returned an invalid response" }), { status: 502, headers });
+  }
   const answer = result?.choices?.[0]?.message?.content;
   if (typeof answer !== "string" || !answer.trim()) {
+    await admin.rpc("refund_ai_reply", { target_store: storeId });
     return new Response(JSON.stringify({ error: "Assistant returned no answer" }), { status: 502, headers });
   }
   return new Response(JSON.stringify({ answer: answer.trim() }), { status: 200, headers });
