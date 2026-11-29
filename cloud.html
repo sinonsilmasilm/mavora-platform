@@ -4,11 +4,12 @@
 </style></head><body>
 <header><span class="brand">MAVORA · SMART COMMERCE</span><a href="./">الرئيسية</a></header>
 <main>
+<div class="notice" role="note"><b>نسخة تجريبية:</b> لا تستخدم بيانات زبائن حقيقية أو معلومات حساسة. التسجيل السحابي وقاعدة البيانات قيد الاختبار، ولم يكتمل بعد اعتماد الخدمة تجارياً أو اختبار النسخ الاحتياطي والدفع.</div>
 <div class="notice" id="configNotice">الحساب السحابي يحتاج إعداد مشروع Supabase وربط قاعدة البيانات أولاً. لا تدخل بيانات حقيقية قبل إكمال ذلك.</div>
 <section id="authPanel" class="card">
-<h1>الدخول إلى مساحة متجرك</h1><p class="muted">أنشئ حساباً أو سجّل الدخول. ستحتاج إلى تأكيد بريدك الإلكتروني إذا كان التحقق مفعلاً.</p>
+<h1>الدخول إلى مساحة متجرك</h1><p class="muted">أنشئ حساباً أو سجّل الدخول بالبريد وكلمة المرور، أو اطلب رابط دخول لمرة واحدة. ستحتاج إلى تأكيد بريدك الإلكتروني إذا كان التحقق مفعلاً.</p>
 <div class="grid">
-<form id="signupForm"><h2>إنشاء حساب</h2><label>الاسم<input id="signupName" maxlength="100" required></label><label>البريد الإلكتروني<input id="signupEmail" type="email" required></label><label>كلمة المرور<input id="signupPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><small class="muted">استخدم 12 حرفاً على الأقل، ولا تعِد استخدام كلمة مرور من حساب آخر.</small></label><button>إنشاء الحساب</button></form>
+<form id="signupForm"><h2>إنشاء حساب</h2><label>الاسم<input id="signupName" maxlength="100" required></label><label>البريد الإلكتروني<input id="signupEmail" type="email" required></label><label>كلمة المرور<input id="signupPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required><small class="muted">استخدم 12 حرفاً على الأقل مع حرف صغير وكبير ورقم ورمز خاص. لا تعِد استخدام كلمة مرور من حساب آخر.</small></label><button>إنشاء الحساب</button></form>
 <form id="loginForm"><h2>تسجيل الدخول</h2><label>البريد الإلكتروني<input id="loginEmail" type="email" required></label><label>كلمة المرور<input id="loginPassword" type="password" required></label><button>دخول</button><button type="button" class="secondary" id="forgotBtn">نسيت كلمة المرور؟</button><button type="button" class="secondary" id="magicLinkBtn">دخول برابط آمن إلى البريد</button><button type="button" class="secondary" id="googleBtn">المتابعة باستخدام Google</button></form>
 </div><form id="recoveryForm" class="hidden"><h2>تعيين كلمة مرور جديدة</h2><label>كلمة المرور الجديدة<input id="recoveryPassword" type="password" minlength="12" autocomplete="new-password" required></label><label>تأكيد كلمة المرور<input id="recoveryPasswordConfirm" type="password" minlength="12" autocomplete="new-password" required></label><button>حفظ كلمة المرور</button></form><p id="authStatus" class="status" role="status"></p>
 </section>
