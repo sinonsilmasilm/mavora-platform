@@ -41,13 +41,19 @@ jobs:
               "$(jq -Rn --arg value "$SUPABASE_URL" '$value')" \
               "$(jq -Rn --arg value "$SUPABASE_ANON_KEY" '$value')" > supabase-client-config.js
           else
-            echo "Supabase public client settings are not configured; cloud sign-in remains disabled."
+            echo "Using the committed public Supabase browser configuration."
+            test -s supabase-client-config.js
+            grep -q 'MAVORA_SUPABASE_URL' supabase-client-config.js
+            grep -q 'MAVORA_SUPABASE_ANON_KEY' supabase-client-config.js
           fi
           cp index.html app.html cloud.html styles.css app.js cloud.js supabase-client-config.js manifest.webmanifest sw.js privacy.html terms.html help.html dist/
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: dist
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
