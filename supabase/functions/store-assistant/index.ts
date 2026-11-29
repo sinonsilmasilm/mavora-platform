@@ -67,15 +67,15 @@ Deno.serve(async (req) => {
 
   const { data: products, error: productsError } = await admin.from("products")
     .select("name,description,sale_price,currency_code,stock_quantity,category,sku")
-    .eq("store_id", storeId).eq("is_active", true).limit(100);
+    .eq("store_id", storeId).eq("is_active", true).limit(50);
   if (productsError) {
     await admin.rpc("refund_ai_reply", { target_store: storeId });
     return new Response(JSON.stringify({ error: "Could not load store catalog" }), { status: 500, headers });
   }
 
   const catalog = (products ?? []).map((p) => ({
-    name: p.name, description: p.description, price: p.sale_price,
-    currency: p.currency_code, stock: p.stock_quantity, category: p.category, sku: p.sku,
+    name: String(p.name ?? "").slice(0,120), description: String(p.description ?? "").slice(0,300), price: p.sale_price,
+    currency: p.currency_code, stock: p.stock_quantity, category: String(p.category ?? "").slice(0,80), sku: String(p.sku ?? "").slice(0,40),
   }));
   const system = [
     "You are the customer support assistant for one store.",
@@ -93,6 +93,7 @@ Deno.serve(async (req) => {
     aiResponse = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { "Authorization": `Bearer ${openAiKey}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(15000),
     body: JSON.stringify({
       model,
       messages: [{ role: "system", content: system }, { role: "user", content: question }],
