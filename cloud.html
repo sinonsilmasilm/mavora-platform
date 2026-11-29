@@ -14,6 +14,17 @@
 </div><form id="recoveryForm" class="hidden"><h2>تعيين كلمة مرور جديدة</h2><label>كلمة المرور الجديدة<input id="recoveryPassword" type="password" minlength="12" autocomplete="new-password" required></label><label>تأكيد كلمة المرور<input id="recoveryPasswordConfirm" type="password" minlength="12" autocomplete="new-password" required></label><button>حفظ كلمة المرور</button></form><p id="authStatus" class="status" role="status"></p>
 </section>
 <section id="workspace" class="hidden">
+<section class="card" id="mfaPanel">
+<div class="row"><div style="flex:1"><h2>حماية الحساب — المصادقة الثنائية</h2><p class="muted">أضف تطبيق مصادقة مثل Google Authenticator أو Aegis لحماية الدخول برمز مؤقت.</p></div><span id="mfaState" class="pill">جارٍ الفحص…</span></div>
+<button type="button" class="secondary" id="mfaEnrollBtn">تفعيل المصادقة الثنائية</button>
+<div id="mfaEnrollArea" class="hidden">
+<p class="muted">امسح رمز QR بتطبيق المصادقة ثم أدخل الرمز المكوّن من 6 أرقام.</p>
+<img id="mfaQr" alt="رمز QR للمصادقة الثنائية" style="display:block;max-width:220px;width:100%;height:auto;margin:12px auto">
+<label>المفتاح اليدوي (احتفظ به سراً)<input id="mfaSecret" readonly></label>
+<form id="mfaVerifyForm" class="row"><label style="flex:1">رمز التحقق<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button>تأكيد التفعيل</button></form>
+</div>
+<p id="mfaStatus" class="status" role="status"></p>
+</section>
 <div class="card row"><div style="flex:1"><h1 id="welcome">مساحة المتجر</h1><p class="muted">بياناتك السحابية محفوظة في قاعدة بيانات المتجر بعد إعداد المشروع.</p></div><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
 <section class="card" id="storePanel"><h2>اختيار المتجر</h2><select id="storeSelect"></select><form id="createStoreForm" class="row"><input id="storeName" placeholder="اسم متجرك الجديد" maxlength="120" required style="flex:1"><button>إنشاء متجر</button></form><p id="storeStatus" class="status"></p></section>
 <div id="storeContent" class="hidden">
