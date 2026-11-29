@@ -1,4 +1,4 @@
-const CACHE='mavora-cloud-v3';
+const CACHE='mavora-cloud-v4';
 const ASSETS=['./cloud.html','./cloud.js','./styles.css','./supabase-client-config.js','./manifest.webmanifest','./mavora-icon.svg','./help.html'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
